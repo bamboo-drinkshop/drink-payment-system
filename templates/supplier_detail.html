@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>{{ supplier.name }}</h1>{% if current_user.is_manager %}<a class="button" href="{{ url_for('supplier_edit', supplier_id=supplier.id) }}">編輯廠商</a>{% endif %}</div>
+<div class="panel info-grid">
+<div><strong>聯絡人</strong><br>{{ supplier.contact_person or '—' }}</div>
+<div><strong>電話</strong><br>{{ supplier.phone or '—' }}</div>
+<div><strong>LINE</strong><br>{{ supplier.line_id or '—' }}</div>
+<div><strong>付款條件</strong><br>{{ supplier.payment_terms or '—' }}</div>
+<div><strong>銀行</strong><br>{{ supplier.bank_name or '—' }}</div>
+<div><strong>帳號</strong><br>{{ supplier.bank_account or '—' }}</div>
+</div>
+<div class="panel">
+<h2>帳款紀錄</h2>
+<table>
+<thead><tr><th>日期</th><th>摘要</th><th>發票</th><th class="num">應付</th><th class="num">未付</th><th>狀態</th></tr></thead>
+<tbody>
+{% for p in payables %}
+<tr><td>{{ p.invoice_date }}</td><td><a href="{{ url_for('payable_detail', payable_id=p.id) }}">{{ p.item_summary }}</a></td><td>{{ p.invoice_no or '' }}</td><td class="num">NT$ {{ "{:,.0f}".format(p.amount) }}</td><td class="num">NT$ {{ "{:,.0f}".format(p.balance) }}</td><td><span class="badge {{ p.status }}">{{ {'paid':'已付款','partial':'部分付款','overdue':'已逾期','unpaid':'未付款'}[p.status] }}</span></td></tr>
+{% else %}<tr><td colspan="6">尚無帳款</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

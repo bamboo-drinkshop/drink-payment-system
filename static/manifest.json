@@ -1,0 +1,9 @@
+{
+  "name": "飲料店廠商帳款系統",
+  "short_name": "廠商帳款",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f3ef",
+  "theme_color": "#5c4033",
+  "icons": []
+}

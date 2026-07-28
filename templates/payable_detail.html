@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+<div><h1>{{ payable.supplier.name }}</h1><p class="muted">{{ payable.item_summary }}</p></div>
+<div class="actions">
+{% if can_edit_payable is defined %}{% endif %}
+{% if current_user.is_manager or (payable.creator_id==current_user.id and not payable.confirmed) %}<a class="button" href="{{ url_for('payable_edit', payable_id=payable.id) }}">編輯</a>{% endif %}
+{% if payable.balance > 0 %}<a class="button primary" href="{{ url_for('payment_new', payable_id=payable.id) }}">新增付款</a>{% endif %}
+</div>
+</div>
+<div class="cards">
+<div class="card"><small>應付金額</small><strong>NT$ {{ "{:,.0f}".format(payable.amount) }}</strong></div>
+<div class="card"><small>已付款</small><strong>NT$ {{ "{:,.0f}".format(payable.paid_amount) }}</strong></div>
+<div class="card"><small>尚未付款</small><strong>NT$ {{ "{:,.0f}".format(payable.balance) }}</strong></div>
+<div class="card"><small>狀態</small><strong>{{ {'paid':'已付款','partial':'部分付款','overdue':'已逾期','unpaid':'未付款'}[payable.status] }}</strong></div>
+</div>
+<div class="panel info-grid">
+<div><strong>進貨日期</strong><br>{{ payable.invoice_date }}</div>
+<div><strong>付款期限</strong><br>{{ payable.due_date or '—' }}</div>
+<div><strong>發票／單據</strong><br>{{ payable.invoice_no or '—' }}</div>
+<div><strong>建立者</strong><br>{{ payable.creator.display_name }}</div>
+<div><strong>是否鎖定</strong><br>{{ '已確認鎖定' if payable.confirmed else '尚未鎖定' }}</div>
+<div><strong>附件</strong><br>{% if payable.attachment %}<a href="{{ url_for('uploaded_file', filename=payable.attachment) }}" target="_blank">查看附件</a>{% else %}—{% endif %}</div>
+</div>
+{% if current_user.is_manager and not payable.confirmed %}
+<form method="post" action="{{ url_for('payable_confirm', payable_id=payable.id) }}" onsubmit="return confirm('確認後一般員工將不能修改此筆資料，確定嗎？')">
+<button>確認並鎖定</button>
+</form>
+{% endif %}
+<div class="panel">
+<h2>付款紀錄</h2>
+<table>
+<thead><tr><th>日期</th><th>方式</th><th>後五碼</th><th class="num">金額</th><th>廠商確認</th><th>附件</th><th>操作</th></tr></thead>
+<tbody>
+{% for p in payable.payments %}
+<tr>
+<td>{{ p.payment_date }}</td><td>{{ p.method }}</td><td>{{ p.account_last5 or '' }}</td><td class="num">NT$ {{ "{:,.0f}".format(p.amount) }}</td>
+<td>{{ '已確認' if p.supplier_confirmed else '待確認' }}{% if p.confirmer_name %}（{{ p.confirmer_name }}）{% endif %}</td>
+<td>{% if p.attachment %}<a href="{{ url_for('uploaded_file', filename=p.attachment) }}" target="_blank">查看</a>{% else %}—{% endif %}</td>
+<td>{% if current_user.is_manager %}<form class="inline" method="post" action="{{ url_for('payment_delete', payment_id=p.id) }}" onsubmit="return confirm('確定刪除？')"><button class="link danger-text">刪除</button></form>{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="7">尚無付款紀錄</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

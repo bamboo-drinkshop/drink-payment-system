@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>應付款</h1><a class="button primary" href="{{ url_for('payable_new') }}">＋新增進貨</a></div>
+<form method="get" class="filters">
+<input name="keyword" value="{{ keyword }}" placeholder="發票、品項或備註">
+<select name="supplier_id"><option value="">全部廠商</option>{% for s in suppliers %}<option value="{{ s.id }}" {% if selected_supplier==s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+<select name="status">
+<option value="">全部狀態</option>
+<option value="unpaid" {% if status=='unpaid' %}selected{% endif %}>未付款</option>
+<option value="partial" {% if status=='partial' %}selected{% endif %}>部分付款</option>
+<option value="paid" {% if status=='paid' %}selected{% endif %}>已付款</option>
+<option value="overdue" {% if status=='overdue' %}selected{% endif %}>已逾期</option>
+</select>
+<button>查詢</button><a class="button" href="{{ url_for('payables') }}">清除</a>
+</form>
+<div class="panel">
+<table>
+<thead><tr><th>日期</th><th>廠商</th><th>品項</th><th>到期日</th><th class="num">應付</th><th class="num">未付</th><th>狀態</th></tr></thead>
+<tbody>
+{% for p in rows %}
+<tr><td>{{ p.invoice_date }}</td><td>{{ p.supplier.name }}</td><td><a href="{{ url_for('payable_detail', payable_id=p.id) }}">{{ p.item_summary }}</a></td><td>{{ p.due_date or '' }}</td><td class="num">NT$ {{ "{:,.0f}".format(p.amount) }}</td><td class="num">NT$ {{ "{:,.0f}".format(p.balance) }}</td><td><span class="badge {{ p.status }}">{{ {'paid':'已付款','partial':'部分付款','overdue':'已逾期','unpaid':'未付款'}[p.status] }}</span></td></tr>
+{% else %}<tr><td colspan="7">查無資料</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

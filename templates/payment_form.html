@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>新增付款</h1>
+<div class="panel summary">
+<p><strong>廠商：</strong>{{ payable.supplier.name }}</p>
+<p><strong>品項：</strong>{{ payable.item_summary }}</p>
+<p><strong>尚未付款：</strong>NT$ {{ "{:,.0f}".format(payable.balance) }}</p>
+</div>
+<form method="post" enctype="multipart/form-data" class="panel form-grid">
+<label>付款日期<input type="date" name="payment_date" value="{{ today }}" required></label>
+<label>付款金額<input type="number" min="0.01" max="{{ payable.balance }}" step="0.01" name="amount" required></label>
+<label>付款方式<select name="method"><option>轉帳</option><option>現金</option><option>信用卡</option><option>支票</option><option>其他</option></select></label>
+<label>匯款帳號後五碼<input name="account_last5" maxlength="10"></label>
+<label>匯款／收據附件<input type="file" name="attachment" accept=".jpg,.jpeg,.png,.webp,.pdf"></label>
+<label>廠商確認人<input name="confirmer_name"></label>
+<label class="checkbox"><input type="checkbox" name="supplier_confirmed"> 廠商已確認收到款項</label>
+<label class="wide">備註<textarea name="note"></textarea></label>
+<div class="wide actions"><button class="primary">儲存付款</button><a class="button" href="{{ url_for('payable_detail', payable_id=payable.id) }}">取消</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ '編輯廠商' if supplier else '新增廠商' }}</h1>
+<form method="post" class="panel form-grid">
+<label>廠商名稱<input name="name" value="{{ supplier.name if supplier else '' }}" required></label>
+<label>聯絡人<input name="contact_person" value="{{ supplier.contact_person if supplier else '' }}"></label>
+<label>電話<input name="phone" value="{{ supplier.phone if supplier else '' }}"></label>
+<label>LINE<input name="line_id" value="{{ supplier.line_id if supplier else '' }}"></label>
+<label>統一編號<input name="tax_id" value="{{ supplier.tax_id if supplier else '' }}"></label>
+<label>銀行名稱<input name="bank_name" value="{{ supplier.bank_name if supplier else '' }}"></label>
+<label>銀行帳號<input name="bank_account" value="{{ supplier.bank_account if supplier else '' }}"></label>
+<label>付款條件<input name="payment_terms" value="{{ supplier.payment_terms if supplier else '' }}" placeholder="例如：月結30天"></label>
+<label class="wide">備註<textarea name="note">{{ supplier.note if supplier else '' }}</textarea></label>
+{% if supplier %}<label class="checkbox"><input type="checkbox" name="active" {% if supplier.active %}checked{% endif %}>啟用廠商</label>{% endif %}
+<div class="wide actions"><button class="primary">儲存</button><a class="button" href="{{ url_for('suppliers') }}">取消</a></div>
+</form>
+{% endblock %}
