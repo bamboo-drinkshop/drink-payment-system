@@ -1,0 +1,12 @@
+
+{% extends "base.html" %}{% block content %}<h1>{{'編輯訂單' if order else '新增客戶訂單'}}</h1><form method="post" class="form">
+<label>訂單日期<input type="date" name="order_date" value="{{order.order_date if order else today}}" required></label>
+<label>取餐／配送日期<input type="date" name="pickup_date" value="{{order.pickup_date if order and order.pickup_date else ''}}"></label>
+<label>客戶姓名<input name="customer_name" value="{{order.customer_name if order else ''}}" required></label>
+<label>電話<input name="customer_phone" value="{{order.customer_phone if order else ''}}"></label>
+<label class="wide">訂購內容<input name="order_content" value="{{order.order_content if order else ''}}" placeholder="例如：紅茶20杯、珍珠奶茶10杯" required></label>
+<label>訂單金額<input type="number" step="0.01" min="0.01" name="amount" value="{{order.amount if order else ''}}" required></label>
+<label>付款狀態<select name="payment_status" id="status" onchange="toggleMethod()"><option value="unpaid" {% if not order or order.payment_status=='unpaid'%}selected{%endif%}>未付款</option><option value="paid" {% if order and order.payment_status=='paid'%}selected{%endif%}>已付款</option></select></label>
+<label id="methodBox">付款方式<select name="payment_method"><option value="">請選擇</option>{% for m in methods %}<option {% if order and order.payment_method==m%}selected{%endif%}>{{m}}</option>{% endfor %}</select></label>
+<label class="wide">備註<textarea name="note">{{order.note if order else ''}}</textarea></label><div class="wide"><button>儲存</button> <a href="{{url_for('orders')}}">取消</a></div></form>
+<script>function toggleMethod(){document.getElementById('methodBox').style.display=document.getElementById('status').value==='paid'?'flex':'none'}toggleMethod()</script>{% endblock %}

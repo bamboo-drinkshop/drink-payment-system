@@ -1,8 +1,2 @@
-{% extends "base.html" %}
-{% block content %}
-<h1>操作紀錄</h1>
-<div class="panel"><table>
-<thead><tr><th>時間</th><th>使用者</th><th>動作</th><th>類型</th><th>編號</th><th>內容</th></tr></thead>
-<tbody>{% for log in logs %}<tr><td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ log.user.display_name }}</td><td>{{ log.action }}</td><td>{{ log.target_type }}</td><td>{{ log.target_id or '' }}</td><td>{{ log.detail or '' }}</td></tr>{% else %}<tr><td colspan="6">尚無紀錄</td></tr>{% endfor %}</tbody>
-</table></div>
-{% endblock %}
+
+{% extends "base.html" %}{% block content %}<h1>操作紀錄</h1><section><table><tr><th>時間</th><th>人員</th><th>動作</th><th>訂單</th><th>內容</th></tr>{% for l in logs %}<tr><td>{{l.created_at.strftime('%Y-%m-%d %H:%M')}}</td><td>{{l.user.display_name}}</td><td>{{l.action}}</td><td>{{l.order_id or ''}}</td><td>{{l.detail}}</td></tr>{% endfor %}</table></section>{% endblock %}

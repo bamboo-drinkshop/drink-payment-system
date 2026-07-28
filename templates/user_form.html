@@ -1,12 +1,2 @@
-{% extends "base.html" %}
-{% block content %}
-<h1>{{ '編輯使用者' if user else '新增使用者' }}</h1>
-<form method="post" class="panel form-grid">
-{% if not user %}<label>帳號<input name="username" required></label>{% else %}<label>帳號<input value="{{ user.username }}" disabled></label>{% endif %}
-<label>姓名<input name="display_name" value="{{ user.display_name if user else '' }}" required></label>
-<label>角色<select name="role"><option value="staff" {% if not user or user.role=='staff' %}selected{% endif %}>一般員工</option><option value="manager" {% if user and user.role=='manager' %}selected{% endif %}>店長</option><option value="admin" {% if user and user.role=='admin' %}selected{% endif %}>管理者</option></select></label>
-<label>{{ '新密碼（不改可留白）' if user else '密碼（至少6碼）' }}<input type="password" name="password" {% if not user %}required{% endif %}></label>
-{% if user %}<label class="checkbox"><input type="checkbox" name="active" {% if user.active %}checked{% endif %}>啟用帳號</label>{% endif %}
-<div class="wide actions"><button class="primary">儲存</button><a class="button" href="{{ url_for('users') }}">取消</a></div>
-</form>
-{% endblock %}
+
+{% extends "base.html" %}{% block content %}<h1>新增使用者</h1><form method="post" class="form"><label>帳號<input name="username" required></label><label>姓名<input name="display_name" required></label><label>密碼<input type="password" name="password" required></label><label>角色<select name="role"><option value="staff">一般員工</option><option value="admin">管理者</option></select></label><button>儲存</button></form>{% endblock %}
